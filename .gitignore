@@ -1,6 +1,7 @@
 /.idea
 target/
 build/
-*.xml
 *.iml
 allure-results/
+# Локальные учётные данные (никогда не коммитить)
+src/test/resources/config.properties
