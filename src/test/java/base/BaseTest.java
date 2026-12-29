@@ -10,6 +10,7 @@ import pages.LoginPage;
 import pages.EmailPage;
 import utils.TestListener;
 
+import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
