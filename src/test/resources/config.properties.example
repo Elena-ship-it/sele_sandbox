@@ -1,0 +1,3 @@
+# Скопируйте этот файл в config.properties только локально (он игнорируется Git)
+user.email=your-email@example.com
+user.password=your-password
