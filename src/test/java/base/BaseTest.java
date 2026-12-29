@@ -10,8 +10,7 @@ import pages.LoginPage;
 import pages.EmailPage;
 import utils.TestListener;
 
-import java.io.FileInputStream;
-import java.io.IOException;
+import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
@@ -26,14 +25,14 @@ public class BaseTest {
     public void globalSetup() {
         ScreenShooter.captureSuccessfulTests = false;
         config = new Properties();
-        try (FileInputStream fis = new FileInputStream("src/test/resources/config.properties")) {
-            config.load(fis);
-        } catch (IOException e) {
-            try (FileInputStream fis = new FileInputStream("config.properties")) {
-                config.load(fis);
-            } catch (IOException ex) {
-                System.err.println("Файл config.properties не найден! Учетные данные будут браться из переменных среды.");
+        // Не хранить пароли в Git. Локальный файл игнорируется .gitignore.
+        try (InputStream input = BaseTest.class.getClassLoader()
+                .getResourceAsStream("config.properties")) {
+            if (input != null) {
+                config.load(input);
             }
+        } catch (IOException e) {
+            throw new IllegalStateException("Не удалось прочитать config.properties", e);
         }
     }
 
@@ -57,6 +56,19 @@ public class BaseTest {
     }
 
     protected String getProperty(String key) {
-        return config != null ? config.getProperty(key) : System.getenv(key);
+        // Параметры -D имеют приоритет над переменными окружения и локальным файлом.
+        String value = System.getProperty(key);
+        if (value == null || value.isBlank()) {
+            value = System.getenv(key.toUpperCase().replace('.', '_'));
+        }
+        if ((value == null || value.isBlank()) && config != null) {
+            value = config.getProperty(key);
+        }
+        if (value == null || value.isBlank()) {
+            throw new IllegalStateException("Не задана настройка: " + key
+                    + ". Используйте переменную окружения USER_EMAIL/USER_PASSWORD "
+                    + "или локальный src/test/resources/config.properties");
+        }
+        return value;
     }
 }
